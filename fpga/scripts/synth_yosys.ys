@@ -1,0 +1,16 @@
+# Run from the staged simulation directory via simulate.py --synth-yosys.
+read_verilog ../../rtl/mnist_sync_rom.v ../../rtl/mnist_activation.v ../../rtl/mnist_argmax.v ../../rtl/mnist_core.v
+
+# Use legacy ABC for LUT mapping: the installed 0.69 Windows development build
+# crashes in its ABC9 XAIGER2 writer. This does not perform place/route or STA.
+synth_xilinx -family xc7 -top mnist_core -noiopad -run begin:map_luts
+abc -lut 6
+clean
+techmap -map +/xilinx/lut_map.v -map +/xilinx/cells_map.v -D LUT_WIDTH=6
+xilinx_dffopt
+opt_lut_ins -tech xilinx
+synth_xilinx -family xc7 -top mnist_core -noiopad -run finalize:
+check -assert
+stat
+write_json yosys_netlist.json
+write_verilog -noattr yosys_netlist.v

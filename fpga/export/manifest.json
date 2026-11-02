@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "architecture": [
+    784,
+    32,
+    10
+  ],
+  "checkpoint_sha256": "1f63baaf0ad1c39ee0038b7a335bad2c971a1780c6e6f15334187978f70ac12e",
+  "weight_bits": 16,
+  "weight_fractional_bits": 14,
+  "input_bits": 16,
+  "input_fractional_bits": 14,
+  "hidden_bits": 16,
+  "hidden_fractional_bits": 8,
+  "accumulator_bits": 48,
+  "fc1_accumulator_fractional_bits": 28,
+  "fc2_accumulator_fractional_bits": 22,
+  "hidden_right_shift": 20,
+  "rounding": "nearest; exact halves toward positive infinity",
+  "hidden_saturation": [
+    0,
+    32767
+  ],
+  "argmax": "signed comparison; lowest digit wins ties",
+  "weight_address": "output_neuron * input_count + input_index",
+  "vector_address": "vector_index * values_per_vector + value_index",
+  "memory_encoding": "one lowercase hex word per line; signed values in two's complement",
+  "parameter_files": {
+    "input_lut.mem": {
+      "shape": [
+        256
+      ],
+      "bits": 16
+    },
+    "fc1_weights.mem": {
+      "shape": [
+        32,
+        784
+      ],
+      "bits": 16
+    },
+    "fc1_biases.mem": {
+      "shape": [
+        32
+      ],
+      "bits": 48
+    },
+    "fc2_weights.mem": {
+      "shape": [
+        10,
+        32
+      ],
+      "bits": 16
+    },
+    "fc2_biases.mem": {
+      "shape": [
+        10
+      ],
+      "bits": 48
+    }
+  },
+  "vectors": [
+    {
+      "vector": 0,
+      "test_index": 0,
+      "label": 7,
+      "prediction": 7
+    },
+    {
+      "vector": 1,
+      "test_index": 1,
+      "label": 2,
+      "prediction": 2
+    },
+    {
+      "vector": 2,
+      "test_index": 2,
+      "label": 1,
+      "prediction": 1
+    },
+    {
+      "vector": 3,
+      "test_index": 3,
+      "label": 0,
+      "prediction": 0
+    },
+    {
+      "vector": 4,
+      "test_index": 4,
+      "label": 4,
+      "prediction": 4
+    },
+    {
+      "vector": 5,
+      "test_index": 5,
+      "label": 1,
+      "prediction": 1
+    },
+    {
+      "vector": 6,
+      "test_index": 6,
+      "label": 4,
+      "prediction": 4
+    },
+    {
+      "vector": 7,
+      "test_index": 7,
+      "label": 9,
+      "prediction": 9
+    },
+    {
+      "vector": 8,
+      "test_index": 8,
+      "label": 5,
+      "prediction": 6
+    },
+    {
+      "vector": 9,
+      "test_index": 9,
+      "label": 9,
+      "prediction": 9
+    },
+    {
+      "vector": 10,
+      "test_index": 10,
+      "label": 0,
+      "prediction": 0
+    },
+    {
+      "vector": 11,
+      "test_index": 11,
+      "label": 6,
+      "prediction": 6
+    },
+    {
+      "vector": 12,
+      "test_index": 12,
+      "label": 9,
+      "prediction": 9
+    },
+    {
+      "vector": 13,
+      "test_index": 13,
+      "label": 0,
+      "prediction": 0
+    },
+    {
+      "vector": 14,
+      "test_index": 14,
+      "label": 1,
+      "prediction": 1
+    },
+    {
+      "vector": 15,
+      "test_index": 15,
+      "label": 5,
+      "prediction": 5
+    },
+    {
+      "vector": 16,
+      "test_index": 16,
+      "label": 9,
+      "prediction": 9
+    },
+    {
+      "vector": 17,
+      "test_index": 17,
+      "label": 7,
+      "prediction": 7
+    },
+    {
+      "vector": 18,
+      "test_index": 18,
+      "label": 3,
+      "prediction": 3
+    },
+    {
+      "vector": 19,
+      "test_index": 19,
+      "label": 4,
+      "prediction": 4
+    },
+    {
+      "vector": 20,
+      "synthetic": "all_zero",
+      "prediction": 5
+    },
+    {
+      "vector": 21,
+      "synthetic": "all_white",
+      "prediction": 3
+    },
+    {
+      "vector": 22,
+      "synthetic": "checkerboard",
+      "prediction": 5
+    }
+  ]
+}

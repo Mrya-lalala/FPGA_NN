@@ -1,0 +1,17 @@
+{
+  "test_images": 10000,
+  "float_correct": 9602,
+  "fixed_correct": 9603,
+  "prediction_disagreements": 1,
+  "disagreement_test_indices": [
+    9036
+  ],
+  "hidden_saturation_count": 0,
+  "fc1_absolute_partial_sum_bound": 28268508844,
+  "fc2_absolute_partial_sum_bound": 5065676619,
+  "hidden_upper_bound_before_saturation": 17773,
+  "hidden_saturation_possible": false,
+  "accumulator_overflow_possible": false,
+  "float_accuracy_percent": 96.02,
+  "fixed_accuracy_percent": 96.03
+}

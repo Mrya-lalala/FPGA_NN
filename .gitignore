@@ -1,0 +1,9 @@
+nn/
+__pycache__/
+data/
+*.pt
+!/mnist_784_32_10.pt
+fpga/build/
+.Xil/
+vivado*.jou
+vivado*.log
