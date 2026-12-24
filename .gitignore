@@ -1,4 +1,5 @@
 nn/
+uart_env/
 __pycache__/
 data/
 *.pt
@@ -7,3 +8,4 @@ fpga/build/
 .Xil/
 vivado*.jou
 vivado*.log
+output/handoff/

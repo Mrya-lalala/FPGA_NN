@@ -1,0 +1,16 @@
+{
+  "result": "PASS",
+  "action": "build",
+  "part": "xc7a35tcpg236-1",
+  "vivado_version": "2026.1",
+  "exported_vectors": 23,
+  "project": "C:\\Users\\rt\\FPGA_NN\\fpga\\build\\board\\mnist_uart_basys3\\mnist_uart_basys3.xpr",
+  "simulation_run": true,
+  "implementation_run": true,
+  "physical_board_tested": false,
+  "source_sha256": "a2030803fd0e8016906b9dbeaf8cbc5fcce666ebe83104e8c53fcb2a32e17d12",
+  "bitstream": "C:\\Users\\rt\\FPGA_NN\\fpga\\build\\board\\basys3_top.bit",
+  "setup_slack_ns": 2.303,
+  "hold_slack_ns": 0.104,
+  "bitstream_sha256": "545faeed850e295dac9e8bee6cc8422c91c3ce522db6ac1774d959c1e2d96ab5"
+}

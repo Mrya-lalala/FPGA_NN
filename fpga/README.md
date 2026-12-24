@@ -1,11 +1,52 @@
 # Basys 3 MNIST inference core
 
+For the complete UART board interface and instructions for another laptop, see
+[BOARD_QUICKSTART.md](BOARD_QUICKSTART.md). `basys3_top` instantiates the core,
+UART RX/TX, framed transaction controller and prediction display. The core-only
+simulation and synthesis results below remain useful as the baseline.
+
 Synthesizable Verilog implements the trained 784 -> 32 (ReLU) -> 10 -> argmax
 network. `tb/tb_mnist_core.sv` checks the core against the existing Python
 integer reference. The checkpoint, training code, and exported parameters
 are unchanged.
 
 ## Run RTL simulation
+
+To create the Basys 3 Vivado project and run both XSim testbenches:
+
+```powershell
+.\nn\Scripts\python.exe fpga\scripts\vivado_simulate.py
+```
+
+The runner discovers Vivado on PATH or under common Windows install locations.
+For a different installation, pass `--vivado C:\path\to\Vivado\bin\vivado.bat`.
+It validates and stages the original exports, creates or updates the project at
+`fpga/build/vivado/mnist_basys3/mnist_basys3.xpr`, and runs these simulation sets:
+
+- `sim_1`: `tb_mnist_core`, with every exported image and intermediate check.
+- `sim_arithmetic`: `tb_mnist_arithmetic`, with the directed arithmetic checks.
+
+The design top is `mnist_core`; the exact target is `xc7a35tcpg236-1`. The runner
+generates the vector-count include file, adds memory files to the project, and
+sets each simulation to run until the testbench finishes. It requires each PASS
+summary and saves machine-readable results in `fpga/build/vivado/results.json`.
+`--create-only` prepares the project without running simulation. `--build-dir`
+selects a separate generated project directory.
+
+Open the `.xpr` in Vivado and choose **Run Simulation > Run Behavioral Simulation**
+to rerun the full core interactively. The default active simulation set is
+`sim_1`. To run the arithmetic tests, make `sim_arithmetic` the active simulation
+set in Simulation Sources first. The scripts explicitly select the active set
+before each launch so that XSim uses the matching waveform setup.
+
+Selected top-level and datapath signals are recorded in the simulation `.wdb`
+files under each set's `behav/xsim` folder. Waveform configurations are saved
+under `fpga/build/vivado/waveforms/`. Compile, elaborate, and simulation logs
+remain in each simulation folder; the batch console is saved as
+`fpga/build/vivado/console.log`. The project and generated results are ignored
+by Git and can be regenerated from the checked-in scripts.
+
+The Icarus Verilog runner remains available:
 
 From the project root in PowerShell:
 
@@ -33,8 +74,9 @@ Elsewhere, put both tools on PATH or specify:
 
 If missing, install/extract a Windows OSS CAD Suite release from
 <https://github.com/YosysHQ/oss-cad-suite-build/releases> and pass its `bin`
-directory. The runner does not install software. Vivado XSim is also supported
-by a runner path, but has not been exercised on this machine:
+directory. The runner does not install software. The original direct XSim CLI
+path is also available, while the verified project-based workflow above is
+recommended when using Vivado:
 
 ```powershell
 .\nn\Scripts\python.exe fpga\scripts\simulate.py --simulator xsim --tool-dir C:\path\to\Vivado\bin
@@ -133,6 +175,15 @@ no simulation-only duplicate inference engine is used.
 
 ## Verification results
 
+On 4 November 2026, Vivado XSim 2026.1 passed both simulation sets in the generated
+Basys 3 project: all 23 exported vectors, 25 complete inferences including reset
+recovery, all intermediate comparisons, and 20 directed arithmetic checks.
+Latency was 25,619 clocks per inference, consistent with Icarus. XSim compile,
+elaboration, and simulation logs contained no warnings or errors. An optional
+board-definition warning on project reopen concerns an unset board-part name;
+the FPGA part is explicitly selected and no board definition is needed for
+behavioral simulation. This run performed no synthesis or board programming.
+
 Verified with Icarus Verilog 14.0 development build from the installed OSS CAD
 Suite:
 
@@ -158,17 +209,50 @@ prediction of 6 is correct hardware behavior.
 
 ## Synthesis
 
-Vivado was not found on this machine. Its synthesis, implementation, timing
-closure, and board testing remain pending. A core-only out-of-context script
-is ready for the Basys 3 part and a 10 ns clock constraint:
+Vivado 2026.1 core-only out-of-context synthesis passed on 4 November 2026
+for `xc7a35tcpg236-1`, using a 10 ns clock constraint. Reproduce it with:
 
 ```powershell
 vivado -mode batch -source fpga/scripts/synth.tcl
 ```
 
+For this machine, if Vivado is not on PATH:
+
+```powershell
+& 'C:\AMDDesignTools\2026.1\Vivado\bin\vivado.bat' -mode batch -source fpga/scripts/synth.tcl
+```
+
 It writes utilization, synthesis timing, DRC, and a checkpoint under
 `fpga/build/synth`. It does not assign board pins or generate a bitstream.
-Synthesis timing is an estimate; placement and routing must be checked separately.
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| Slice LUTs (Vivado combined count) | 236 | 20,800 | 1.13% |
+| Flip-flops | 155 | 41,600 | 0.37% |
+| DSP48E1 | 1 | 90 | 1.11% |
+| Block RAM tiles (36 Kb equivalents) | 18.5 | 50 | 37.00% |
+
+Block memory consists of 16 RAMB36E1 and 5 RAMB18E1 primitives. Vivado absorbed
+both the registered multiplier and the 48-bit accumulator into one DSP48E1.
+The synthesis command reported no errors or critical warnings. Estimated
+register-to-register timing at 100 MHz has +3.800 ns worst setup slack and
++0.227 ns worst hold slack. These are synthesis estimates; placement and routing
+must confirm timing after board integration. External core inputs and outputs
+have no interface delay constraints in this isolated check.
+
+The report stage warns that the out-of-context clock source is unspecified and
+that some connectivity DRCs cannot run in this mode. The DRC report also flags
+unset board configuration-voltage properties and recommends DSP input pipeline
+registers (A, B, and C). Board configuration properties belong in the forthcoming
+board constraints. Additional DSP pipeline stages would require matching control
+changes and new simulation; they are an optimization option rather than proof
+of a functional failure. See `build/synth/utilization.rpt`,
+`synthesis_timing.rpt`, `synthesis_drc.rpt`, and `mnist_core_synth.dcp`.
+
+This isolated core run did not include placement/routing. The complete UART
+board design subsequently passed implementation at 100 MHz on 11 December 2026;
+see BOARD_QUICKSTART.md and `build/board/build_results.json`. Physical board
+testing remains pending.
 
 An additional Yosys 7-series mapping check is available without Vivado:
 
@@ -191,11 +275,12 @@ without functional memory behavior, so that library produces unknown data.
 Use the corresponding functional AMD UNISIM models for a netlist simulation;
 the successful 23-vector regression above is RTL simulation.
 
-Next steps: run Vivado synthesis/implementation, review resources and timing,
-add a UART byte receiver/transmitter with image framing and recovery, connect
-the core handshake, add Basys 3 clock/reset/UART constraints, then compare board
-predictions with the reference. UART, physical pins, and bitstream generation
-are outside the current core implementation.
+The complete board layer is now available in `rtl/basys3_top.v`, `uart_rx.v`,
+`uart_tx.v` and `mnist_uart.v`, with pin constraints in
+`constraints/basys3_uart.xdc`. Run `python fpga/scripts/board.py --action build`
+from the repository root to simulate and implement the complete board design.
+Its generated results and reports live under `build/board`, separately from
+the core-only results here. Follow BOARD_QUICKSTART.md for physical board checks.
 
 ## Python reference and export
 
@@ -210,7 +295,8 @@ No retraining is needed. Defaults use `mnist_784_32_10.pt` and write to
 `fpga/export`. `--checkpoint`, `--data-dir`, `--output-dir`, and `--vectors`
 are available. The exporter rejects weight overflow rather than silently
 clipping weights. These exports are consumed directly by the Verilog core and
-testbench described above. UART and physical board integration remain pending.
+testbench described above. The board wrapper uses these same exports; physical
+board validation remains pending.
 
 ## Arithmetic contract
 
